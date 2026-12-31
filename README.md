@@ -49,5 +49,7 @@ pip install -r voxarr/requirements.txt
 Start the application with:
 
 ```bash
-python voxarr/app/main.py
+python voxarr.app.main "<YOUR-MEDIA-FILE>" --lang eng,fre
 ```
+
+- `--lang` is optional. It uses ISO 639-2.
