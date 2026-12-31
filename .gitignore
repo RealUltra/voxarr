@@ -7,3 +7,4 @@ voxarr/app/repositories/__pycache__/
 # Experimentation
 media/
 output/
+staging/
