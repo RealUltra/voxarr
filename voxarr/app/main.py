@@ -5,10 +5,10 @@ from tqdm import tqdm
 
 from .constants import AUDIO_CHUNK_SIZE_SECONDS
 from .literals import STAGING_DIR, OUTPUT_DIR
-from .core.ffprobe import get_tracks
+from .core.tracks import get_relevant_tracks
 from .core.ffmpeg import load_track, stream_audio, add_no_music_tracks
 from .core.demusic import demusic
-from .core.languages import get_language_name
+from .core.languages import get_language_name, is_valid_language
 
 def main():
     args = sys.argv
@@ -22,42 +22,30 @@ def main():
         raise Exception("Please ensure that the media file exists.")
     
     if len(args) == 4 and args[2] == "--lang":
-         languages = args[3].split(",")
+        languages = list(dict.fromkeys(args[3].split(",")))
+        for lang in languages[:]:
+            if not is_valid_language(lang):
+                languages.remove(lang)
+                print(f"[WARNING] Language '{lang}' not recognized. Removing.")
     else:
         languages = ["eng"]
+        print("[INFO] No languages specified. Defaulting to English.")
 
-    tracks = get_tracks(media_path)
+    if not languages:
+        languages = ["eng"]
+        print("[INFO] No valid languages. Defaulting to English.")
 
-    # Filter out only relevant languages
-    tracks_language_filter = list(filter(lambda s: s['tags']['language'] in languages, tracks))
+    # Get the relevant tracks
+    relevant_tracks = get_relevant_tracks(media_path, languages)
 
-    # Defaults for each language only
-    tracks_default_filter = {}
-
-    for track in tracks_language_filter:
-        lang = track["tags"]["language"]
-        default = track['disposition']['default']
-
-        if lang in tracks_default_filter:
-            current = tracks_default_filter[lang]
-            current_default = current['disposition']['default']
-
-            if current_default == 0 and default == 1:
-                tracks_default_filter[lang] = track
-        
-        else:
-            tracks_default_filter[lang] = track
-
-    tracks_filtered = list(tracks_default_filter.values())
-
-    print(f"----------------\nTotal Tracks: {len(tracks_filtered)}\n----------------")
+    print(f"----------------\nTotal Tracks: {len(relevant_tracks)}\n----------------")
 
     # Prepare the output path
     output_path = OUTPUT_DIR / (media_path.stem + "_No_Music" + media_path.suffix)
 
     new_tracks: dict[int, Path] = {}
 
-    for i, track in enumerate(tracks_filtered):
+    for i, track in enumerate(relevant_tracks):
         start = 0
         track_index = track["index"]
         track_duration = track["duration"]

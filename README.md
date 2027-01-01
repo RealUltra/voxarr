@@ -53,3 +53,18 @@ python voxarr.app.main "<YOUR-MEDIA-FILE>" --lang eng,fre
 ```
 
 - `--lang` is optional. It uses ISO 639-2.
+
+## How is the target audio track selected?
+
+The user can specify one or more languages that they want no music tracks for. If no languages are specified, the default is English.
+
+**If all the specified languages have corresponding audio tracks, for each language:**
+- If there are one or more default tracks for that language, the first one is selected.
+- If there is no default track for that language, the first track is selected.
+
+**If some but not all the specified languages have corresponding audio tracks:**
+- The specified languages with no corresponding audio tracks will be ignored.
+
+**If none of the specified languages has corresponding audio tracks:**
+- If there is a default track, The first default track is selected regardless of language.
+- If there is no default track, the first track is selected regardless of language.
