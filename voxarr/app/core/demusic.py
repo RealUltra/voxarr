@@ -5,13 +5,9 @@ from demucs.api import Separator, save_audio
 
 separator = Separator(model="htdemucs", device="cuda")
 
-def demusic(audio: torch.Tensor) -> bytes:
-    _, stems = separator.separate_tensor(audio)
-
-    no_music = stems["vocals"] + stems["drums"]
-    
+def to_audio_bytes(audio: torch.Tensor) -> bytes:
     return (
-        no_music
+        audio
         .detach()
         .cpu()
         .transpose(0, 1)
@@ -20,3 +16,8 @@ def demusic(audio: torch.Tensor) -> bytes:
         .astype("<f4", copy=False)
         .tobytes()
     )
+
+def demusic(audio: torch.Tensor) -> bytes:
+    _, stems = separator.separate_tensor(audio)
+    no_music = stems["vocals"] 
+    return to_audio_bytes(no_music)
