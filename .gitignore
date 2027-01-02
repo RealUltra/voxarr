@@ -1,5 +1,10 @@
 voxarr/.venv
+voxarr/app/__pycache__/
+voxarr/app/core/__pycache__/
+voxarr/app/services/__pycache__/
+voxarr/app/repositories/__pycache__/
 
 # Experimentation
 media/
 output/
+staging/
